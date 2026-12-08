@@ -1,0 +1,1 @@
+window.MAUS_SUDOKU_VERSION = 'v1.0.0';
