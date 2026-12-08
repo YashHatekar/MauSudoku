@@ -12,6 +12,7 @@
 
   // DOM Elements
   const appVersionEl = document.getElementById('appVersion');
+  const timePillEl = document.getElementById('timePill');
   const bubble9El = document.getElementById('bubble9');
   const bubble16El = document.getElementById('bubble16');
   const boardStatusEl = document.getElementById('boardStatus');
@@ -48,10 +49,57 @@
   let isCompleted = false;
   let gameOverTimer = null;
   let loadRequestSeq = 0;
+  let elapsedSeconds = 0;
+  let clockStarted = false;
+  let clockTimeout = null;
 
   // Set visible version from version.js
   if (appVersionEl) {
-    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.0.0';
+    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.1.0';
+  }
+
+  function formatElapsed(totalSeconds) {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function renderClock() {
+    if (timePillEl) {
+      timePillEl.textContent = formatElapsed(elapsedSeconds);
+    }
+  }
+
+  function stopClock() {
+    if (clockTimeout !== null) {
+      clearTimeout(clockTimeout);
+      clockTimeout = null;
+    }
+  }
+
+  function scheduleClockTick() {
+    stopClock();
+    if (!clockStarted || isGameOver || isCompleted || document.hidden) return;
+    clockTimeout = setTimeout(() => {
+      clockTimeout = null;
+      if (!clockStarted || isGameOver || isCompleted || document.hidden) return;
+      elapsedSeconds += 1;
+      renderClock();
+      scheduleClockTick();
+    }, 1000);
+  }
+
+  function startClockIfNeeded() {
+    if (clockStarted || isGameOver || isCompleted) return;
+    clockStarted = true;
+    scheduleClockTick();
+  }
+
+  function resetClock() {
+    stopClock();
+    clockStarted = false;
+    elapsedSeconds = 0;
+    renderClock();
   }
 
   function getSizeConfig(size) {
@@ -232,6 +280,7 @@
 
   function initPuzzleState(size, puzzle) {
     clearGameOverTimer();
+    resetClock();
     closeAllModals();
 
     currentSize = size;
@@ -315,6 +364,16 @@
     boardEl.appendChild(frag);
   }
 
+  function createPadButton(sym) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pad-btn';
+    btn.dataset.symbol = sym;
+    btn.textContent = sym;
+    btn.setAttribute('aria-label', `Symbol ${sym}`);
+    return btn;
+  }
+
   function buildNumberPadDOM() {
     const cfg = getSizeConfig(currentSize);
     const symbols = cfg.symbols;
@@ -322,15 +381,27 @@
     numberPadEl.innerHTML = '';
 
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < symbols.length; i++) {
-      const sym = symbols[i];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pad-btn';
-      btn.dataset.symbol = sym;
-      btn.textContent = sym;
-      btn.setAttribute('aria-label', `Symbol ${sym}`);
-      frag.appendChild(btn);
+    if (currentSize === 16) {
+      const numbersRow = document.createElement('div');
+      numbersRow.className = 'pad-row pad-row-numbers';
+      const lettersRow = document.createElement('div');
+      lettersRow.className = 'pad-row pad-row-letters';
+
+      for (let i = 0; i < symbols.length; i++) {
+        const sym = symbols[i];
+        const btn = createPadButton(sym);
+        if (/^[0-9]$/.test(sym)) {
+          numbersRow.appendChild(btn);
+        } else {
+          lettersRow.appendChild(btn);
+        }
+      }
+      frag.appendChild(numbersRow);
+      frag.appendChild(lettersRow);
+    } else {
+      for (let i = 0; i < symbols.length; i++) {
+        frag.appendChild(createPadButton(symbols[i]));
+      }
     }
     numberPadEl.appendChild(frag);
   }
@@ -390,7 +461,6 @@
           (Math.floor(r / boxSize) === selBoxR && Math.floor(c / boxSize) === selBoxC));
 
       const isMatch = Boolean(selectedSymbol && val !== '0' && val === selectedSymbol);
-      const isFloatSymbol = Boolean(selectedCell === null && isMatch);
 
       cell.classList.toggle('is-given', isGiven);
       cell.classList.toggle('is-user-filled', !isGiven && val !== '0');
@@ -398,7 +468,6 @@
       cell.classList.toggle('is-selected', isSelected);
       cell.classList.toggle('is-peer-highlighted', isPeer);
       cell.classList.toggle('is-matching-symbol', isMatch);
-      cell.classList.toggle('is-floating-symbol', isFloatSymbol);
       cell.classList.toggle('is-mistake', isMistake);
 
       cell.setAttribute('aria-selected', isSelected ? 'true' : 'false');
@@ -408,7 +477,7 @@
       );
     }
 
-    const padButtons = numberPadEl.children;
+    const padButtons = numberPadEl.querySelectorAll('.pad-btn');
     for (let i = 0; i < padButtons.length; i++) {
       const btn = padButtons[i];
       const sym = btn.dataset.symbol;
@@ -424,6 +493,7 @@
 
   function handleCellSelect(r, c) {
     if (!currentPuzzle || isGameOver || isCompleted) return;
+    startClockIfNeeded();
     selectedCell = { r, c };
     const val = board[r][c];
     selectedSymbol = val !== '0' ? val : null;
@@ -431,6 +501,7 @@
   }
 
   function triggerGameOver(r, c, wrongSym) {
+    stopClock();
     isGameOver = true;
     mistakeCell = { r, c, sym: wrongSym };
     selectedCell = { r, c };
@@ -485,6 +556,7 @@
       renderAll();
 
       if (checkVictory()) {
+        stopClock();
         isCompleted = true;
         renderAll();
         openModal(modalWinEl);
@@ -640,6 +712,14 @@
       else if (key === 'ArrowLeft') c = (c - 1 + currentSize) % currentSize;
       else if (key === 'ArrowRight') c = (c + 1) % currentSize;
       handleCellSelect(r, c);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopClock();
+    } else if (clockStarted && !isGameOver && !isCompleted) {
+      scheduleClockTick();
     }
   });
 

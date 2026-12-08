@@ -551,6 +551,8 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         emptyCellBg: firstEmptyCell ? getComputedStyle(firstEmptyCell).backgroundColor : null,
         givenColor: firstGivenCell ? getComputedStyle(firstGivenCell).color : null,
         givenFontWeight: firstGivenCell ? Number(getComputedStyle(firstGivenCell).fontWeight) : 0,
+        pillBg: b9 ? getComputedStyle(b9).backgroundColor : null,
+        timePillBg: document.getElementById('timePill') ? getComputedStyle(document.getElementById('timePill')).backgroundColor : null,
         disallowedMatches,
         adElements,
         difficultySelects: document.querySelectorAll('select, .diff-tab, [data-difficulty]').length,
@@ -571,17 +573,20 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     assert.deepEqual(uiInfo.disallowedMatches, [], `Disallowed hint/notes/eraser controls found: ${uiInfo.disallowedMatches.join(', ')}`);
     assert.notEqual(uiInfo.boardOverflow, 'hidden', '.board overflow must not clip floating cells');
 
-    // Light-mode B&W color check
+    // Light-mode Canva pastel pink / berry / lime color check
     assert.match(uiInfo.colorScheme, /light/);
     const bodyBg = parseRgb(uiInfo.bodyBg);
     const bodyColor = parseRgb(uiInfo.bodyColor);
     const cellBg = parseRgb(uiInfo.emptyCellBg);
     const givenColor = parseRgb(uiInfo.givenColor);
-    assert.ok(bodyBg && bodyBg.r >= 230 && bodyBg.g >= 230 && bodyBg.b >= 230, `Expected light background, got ${uiInfo.bodyBg}`);
-    assert.ok(Math.max(bodyBg.r, bodyBg.g, bodyBg.b) - Math.min(bodyBg.r, bodyBg.g, bodyBg.b) <= 20, 'Background must be neutral B&W');
-    assert.ok(bodyColor && bodyColor.r <= 50 && bodyColor.g <= 50 && bodyColor.b <= 50, `Expected dark text, got ${uiInfo.bodyColor}`);
-    assert.ok(cellBg && cellBg.r >= 245 && cellBg.g >= 245 && cellBg.b >= 245, `Expected white cell surface, got ${uiInfo.emptyCellBg}`);
-    assert.ok(givenColor && givenColor.r <= 50 && givenColor.g <= 50 && givenColor.b <= 50);
+    const pillBg = parseRgb(uiInfo.pillBg);
+    const timePillBg = parseRgb(uiInfo.timePillBg);
+    assert.deepEqual(bodyBg, { r: 255, g: 235, b: 243, a: 1 }, `Expected Canva #ffebf3 background, got ${uiInfo.bodyBg}`);
+    assert.deepEqual(bodyColor, { r: 178, g: 88, b: 124, a: 1 }, `Expected Canva #b2587c ink, got ${uiInfo.bodyColor}`);
+    assert.deepEqual(cellBg, { r: 255, g: 247, b: 251, a: 1 }, `Expected Canva #fff7fb cell surface, got ${uiInfo.emptyCellBg}`);
+    assert.deepEqual(givenColor, { r: 178, g: 88, b: 124, a: 1 }, `Expected Canva #b2587c given ink, got ${uiInfo.givenColor}`);
+    assert.deepEqual(pillBg, { r: 220, g: 255, b: 170, a: 1 }, `Expected Canva #dcffaa pill fill, got ${uiInfo.pillBg}`);
+    assert.deepEqual(timePillBg, { r: 220, g: 255, b: 170, a: 1 }, `Expected Canva #dcffaa time pill fill, got ${uiInfo.timePillBg}`);
 
     // 2. Idle check: verify zero setInterval, zero rAF loops, zero DOM mutations while idle
     await cdp.evaluate(`(() => {
@@ -659,13 +664,12 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         if (isPeer && !hasPeerClass) missingPeers.push(idx);
         if (!isPeer && hasPeerClass) wrongPeers.push(idx);
         if (isPeer) {
-          if (st.transform === 'none' || st.boxShadow === 'none' || st.animationName !== 'cellFloat' || st.animationPlayState !== 'running') {
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') {
             missingAnim.push({
               idx,
+              bg: st.backgroundColor,
               transform: st.transform,
-              boxShadow: st.boxShadow,
               animName: st.animationName,
-              playState: st.animationPlayState,
             });
           }
         }
@@ -696,7 +700,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
 
     assert.deepEqual(selCheck9.missingPeers, [], 'All cells in box, row, and col must be highlighted');
     assert.deepEqual(selCheck9.wrongPeers, [], 'Cells outside box, row, and col must NOT be highlighted');
-    assert.deepEqual(selCheck9.missingAnim, [], 'Highlighted cells must have elevated transform, box-shadow, and running cellFloat animation');
+    assert.deepEqual(selCheck9.missingAnim, [], 'Highlighted cells must use flat Canva #ffdae9 highlight with no floating animation');
     assert.deepEqual(selCheck9.wrongBold, [], 'Non-matching symbols must not be marked .is-matching-symbol');
     assert.deepEqual(selCheck9.missingBold, [], 'Every occurrence of selected symbol must be bolded (>= 800)');
     assert.ok(800 > selCheck9.maxNonMatchingWeight, `Matched bold weight must exceed base cell weight (${selCheck9.maxNonMatchingWeight})`);
@@ -807,10 +811,14 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
       b9Pressed: document.getElementById('bubble9').getAttribute('aria-pressed'),
       b16Pressed: document.getElementById('bubble16').getAttribute('aria-pressed'),
       padSymbols: Array.from(document.querySelectorAll('#numberPad button')).map((b) => b.dataset.symbol || b.textContent.trim()),
+      topRowSymbols: Array.from(document.querySelectorAll('#numberPad .pad-row-numbers button')).map((b) => b.dataset.symbol),
+      bottomRowSymbols: Array.from(document.querySelectorAll('#numberPad .pad-row-letters button')).map((b) => b.dataset.symbol),
     })`);
     assert.equal(state16.b9Pressed, 'false');
     assert.equal(state16.b16Pressed, 'true');
     assert.deepEqual(state16.padSymbols, SYMBOLS_16);
+    assert.deepEqual(state16.topRowSymbols, ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    assert.deepEqual(state16.bottomRowSymbols, ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 
     // 7. 16x16 Selection, Floating Animation, Symbol Bolding, and Keyboard 'A'-'G' Entry
     const chars16 = await readBoardChars(cdp);
@@ -842,7 +850,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         if (isPeer) {
           peerCount++;
           const st = getComputedStyle(el);
-          if (st.animationName !== 'cellFloat' || st.transform === 'none') badPeer = true;
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') badPeer = true;
         }
         if (el.textContent.trim() === targetSym) {
           matchingCount++;

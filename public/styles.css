@@ -1,17 +1,19 @@
 :root {
   color-scheme: light;
-  --bg: #F7F7F7;
-  --surface: #FFFFFF;
-  --ink: #111111;
-  --ink-user: #444444;
-  --ink-muted: #666666;
-  --border-grid: #D4D4D4;
-  --border-strong: #111111;
-  --peer-bg: #EAEAEA;
-  --selected-bg: #DCDCDC;
-  --mistake-bg: #FFE5E5;
-  --mistake-ink: #B71C1C;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --bg: #ffebf3;
+  --surface: #fff7fb;
+  --highlight: #ffdae9;
+  --ink: #b2587c;
+  --ink-strong: #873759;
+  --ink-muted: #c27896;
+  --border-grid: #b2587c;
+  --border-strong: #b2587c;
+  --pill-bg: #dcffaa;
+  --pill-border: #c2e491;
+  --pill-ink: #759c3c;
+  --mistake-bg: #ffd6de;
+  --mistake-ink: #9c1d3d;
+  --font: ui-rounded, "SF Pro Rounded", "Quicksand", "Nunito", "Varela Round", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 *,
@@ -40,7 +42,7 @@ body {
   min-height: 100dvh;
   max-width: 680px;
   margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  padding: max(12px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,17 +53,18 @@ body {
 /* Header */
 .top-header {
   width: 100%;
-  max-width: 600px;
+  max-width: 560px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
 .brand {
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-width: 0;
 }
@@ -73,9 +76,9 @@ body {
 
 .app-title {
   margin: 0;
-  font-size: clamp(1.15rem, 3.8vw, 1.5rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.05rem, 3.2vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -83,47 +86,33 @@ body {
 .version-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  border: 1px solid var(--border-grid);
+  border: 1.5px solid var(--border-grid);
   background: var(--surface);
-  color: var(--ink-muted);
+  color: var(--ink);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
-.size-bubbles {
+/* Canva Green Pill (Time) */
+.time-pill {
+  min-width: clamp(148px, 38vw, 196px);
+  height: clamp(42px, 8vw, 52px);
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 3px solid var(--pill-border);
+  color: var(--pill-ink);
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.size-bubble {
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-
-.size-bubble:hover {
-  background: #EFEFEF;
-}
-
-.size-bubble:active {
-  transform: scale(0.96);
-}
-
-.size-bubble.active {
-  background: var(--ink);
-  color: var(--surface);
+  justify-content: center;
+  user-select: none;
 }
 
 /* Main Game Stage */
@@ -132,15 +121,19 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .board-status {
-  min-height: 18px;
+  min-height: 16px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--ink);
   text-align: center;
+}
+
+.board-status:empty {
+  display: none;
 }
 
 .board-status.is-error {
@@ -152,24 +145,23 @@ body {
   justify-content: center;
   align-items: center;
   width: 100%;
-  overflow: visible;
 }
 
-/* Crisp Black & White Sudoku Grid */
+/* Canva Pastel Pink & Berry Sudoku Grid */
 .board {
-  width: min(94vw, 520px, 60dvh);
+  width: min(92vw, 480px, 56dvh);
   aspect-ratio: 1 / 1;
   display: grid;
   background: var(--surface);
-  border: 2.5px solid var(--border-strong);
-  overflow: visible;
+  border: 3px solid var(--border-strong);
+  border-radius: 0;
   user-select: none;
   -webkit-user-select: none;
   position: relative;
 }
 
 .board[data-size="16"] {
-  width: min(96vw, 600px, 64dvh);
+  width: min(95vw, 560px, 60dvh);
 }
 
 .cell {
@@ -179,23 +171,22 @@ body {
   display: grid;
   place-items: center;
   background: var(--surface);
+  border: none;
   border-right: 1px solid var(--border-grid);
   border-bottom: 1px solid var(--border-grid);
   color: var(--ink);
   font-weight: 500;
-  font-size: clamp(1.05rem, 4vw, 1.55rem);
+  font-size: clamp(1.05rem, 4vw, 1.5rem);
   line-height: 1;
   cursor: pointer;
   padding: 0;
   margin: 0;
   font-family: inherit;
   font-variant-numeric: tabular-nums;
-  z-index: 1;
-  transition: background-color 0.12s ease, box-shadow 0.14s ease;
 }
 
 .board[data-size="16"] .cell {
-  font-size: clamp(0.68rem, 2.2vw, 1.05rem);
+  font-size: clamp(0.66rem, 2.1vw, 1rem);
 }
 
 .cell.last-col {
@@ -207,55 +198,35 @@ body {
 }
 
 .cell.box-right {
-  border-right: 2px solid var(--border-strong);
+  border-right: 3px solid var(--border-strong);
 }
 
 .cell.box-bottom {
-  border-bottom: 2px solid var(--border-strong);
+  border-bottom: 3px solid var(--border-strong);
 }
 
 .cell.is-given {
-  color: #111111;
+  color: var(--ink);
   font-weight: 500;
 }
 
 .cell.is-user-filled {
-  color: #444444;
+  color: var(--ink);
   font-weight: 400;
 }
 
 .cell.is-empty {
-  color: #111111;
+  color: var(--ink);
 }
 
-/* Elevated Floating Animation */
-@keyframes cellFloat {
-  0%, 100% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
+/* Flat Canva Highlighting (No Floating Animation) */
 .cell.is-peer-highlighted {
-  background: var(--peer-bg);
-  z-index: 2;
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
-  animation: cellFloat 1.8s ease-in-out infinite;
-}
-
-.cell.is-floating-symbol {
-  z-index: 3;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
-  animation: cellFloat 1.8s ease-in-out infinite;
+  background: var(--highlight);
 }
 
 .cell.is-selected {
-  background: var(--selected-bg);
-  z-index: 4;
-  box-shadow: inset 0 0 0 2px var(--border-strong), 0 8px 16px rgba(0, 0, 0, 0.2);
-  animation: cellFloat 1.8s ease-in-out infinite;
+  background: var(--highlight);
+  box-shadow: inset 0 0 0 2px var(--border-strong);
 }
 
 .cell:focus-visible {
@@ -265,56 +236,70 @@ body {
 
 .cell.is-matching-symbol {
   font-weight: 900;
-  color: #000000;
+  color: var(--ink-strong);
 }
 
 .cell.is-mistake {
   background: var(--mistake-bg);
   color: var(--mistake-ink);
   font-weight: 900;
-  z-index: 5;
   box-shadow: inset 0 0 0 2px var(--mistake-ink);
 }
 
-/* Number Selector */
+/* Number Selector — 9x9: Single Row of 9 Borderless Rounded Squares */
 .number-pad {
   width: min(94vw, 520px);
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 6px;
+  gap: clamp(5px, 1.6vw, 10px);
 }
 
+/* Number Selector — 16x16: Two Centered Rows (Numbers 1-9 on top, Letters A-G below) */
 .number-pad[data-size="16"] {
-  width: min(96vw, 600px);
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(96vw, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pad-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.4vw, 8px);
+  width: 100%;
 }
 
 .pad-btn {
   min-width: 0;
   aspect-ratio: 1 / 1;
   min-height: 36px;
-  border: 1.5px solid var(--border-strong);
+  border: none;
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--highlight);
   color: var(--ink);
   font-family: inherit;
   font-size: clamp(0.95rem, 3.2vw, 1.25rem);
-  font-weight: 700;
+  font-weight: 600;
   display: grid;
   place-items: center;
   cursor: pointer;
   padding: 0;
-  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
 }
 
 .number-pad[data-size="16"] .pad-btn {
-  aspect-ratio: auto;
-  height: clamp(36px, 5.8vw, 46px);
-  font-size: clamp(0.82rem, 2.4vw, 1.05rem);
+  width: clamp(32px, 8.8vw, 44px);
+  height: clamp(32px, 8.8vw, 44px);
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  flex: 0 0 auto;
 }
 
 .pad-btn:hover:not(:disabled) {
-  background: #EFEFEF;
+  background: #ffcce1;
 }
 
 .pad-btn:active:not(:disabled) {
@@ -322,24 +307,69 @@ body {
 }
 
 .pad-btn.is-active:not(:disabled) {
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--highlight);
+  color: var(--ink-strong);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px var(--border-strong);
 }
 
 .pad-btn.is-exhausted,
 .pad-btn:disabled {
-  opacity: 0.35;
-  background: #E5E5E5;
-  border-color: #BDBDBD;
-  color: #888888;
+  background: var(--surface);
+  color: var(--ink-muted);
+  opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Canva Mode Selector Green Pills (9x9 & 16x16 below number pad) */
+.size-bubbles {
+  width: min(92vw, 480px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 6vw, 44px);
+}
+
+.size-bubble {
+  flex: 1 1 0;
+  max-width: 196px;
+  height: clamp(44px, 8.5vw, 54px);
+  border: 3px solid var(--pill-border);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-family: inherit;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  font-weight: 600;
+  padding: 0 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.size-bubble:hover {
+  background: #d2f99b;
+}
+
+.size-bubble:active {
+  transform: scale(0.96);
+}
+
+.size-bubble.active {
+  background: var(--pill-bg);
+  border-color: var(--pill-ink);
+  color: var(--pill-ink);
+  font-weight: 700;
 }
 
 /* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(17, 17, 17, 0.48);
+  background: rgba(178, 88, 124, 0.32);
   display: grid;
   place-items: center;
   padding: 18px;
@@ -351,10 +381,9 @@ body {
   max-width: 360px;
   background: var(--surface);
   color: var(--ink);
-  border: 2px solid var(--border-strong);
-  border-radius: 16px;
+  border: 2.5px solid var(--border-strong);
+  border-radius: 20px;
   padding: 22px 20px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -365,13 +394,14 @@ body {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 800;
+  color: var(--ink);
 }
 
 .modal-body {
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.45;
-  color: var(--ink-user);
+  color: var(--ink);
 }
 
 .womp-message {
@@ -379,7 +409,7 @@ body {
   font-size: 1.6rem;
   font-weight: 900;
   letter-spacing: -0.01em;
-  color: var(--ink);
+  color: var(--ink-strong);
 }
 
 .restart-prompt-wrap {
@@ -398,22 +428,22 @@ body {
 .btn-secondary {
   width: 100%;
   padding: 11px 16px;
-  border-radius: 10px;
+  border-radius: 999px;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  border: 1.5px solid var(--border-strong);
   transition: background-color 0.12s ease, transform 0.1s ease;
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  border: 2.5px solid var(--pill-border);
 }
 
 .btn-primary:hover {
-  background: #2B2B2B;
+  background: #d2f99b;
 }
 
 .btn-primary:active,
@@ -422,30 +452,30 @@ body {
 }
 
 .btn-secondary {
-  background: var(--surface);
+  background: var(--highlight);
   color: var(--ink);
+  border: none;
 }
 
 .btn-secondary:hover {
-  background: #EFEFEF;
+  background: #ffcce1;
 }
 
 @media (max-width: 480px) {
   .app-shell {
     gap: 10px;
-    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    padding: max(10px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
   }
 
   .game-main {
-    gap: 10px;
-  }
-
-  .size-bubble {
-    padding: 5px 12px;
-    font-size: 0.8rem;
+    gap: 12px;
   }
 
   .number-pad {
     gap: 4px;
+  }
+
+  .size-bubbles {
+    gap: 14px;
   }
 }
