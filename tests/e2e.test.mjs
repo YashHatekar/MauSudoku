@@ -727,6 +727,12 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
       await cdp.waitFor(`document.querySelectorAll('#board .cell')[${idx}].textContent.trim() === ${JSON.stringify(exhaustSym9)}`);
     }
 
+    await cdp.waitFor(`(() => {
+      const sym = ${JSON.stringify(exhaustSym9)};
+      const btn = Array.from(document.querySelectorAll('#numberPad button')).find((b) => (b.dataset.symbol || b.textContent.trim()) === sym);
+      return Boolean(btn && btn.classList.contains('is-exhausted') && Number(getComputedStyle(btn).opacity) <= 0.5);
+    })()`);
+
     const exhaustCheck9 = await cdp.evaluate(`(() => {
       const sym = ${JSON.stringify(exhaustSym9)};
       const btn = Array.from(document.querySelectorAll('#numberPad button')).find((b) => (b.dataset.symbol || b.textContent.trim()) === sym);
@@ -738,13 +744,15 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         disabled: btn.disabled,
         ariaDisabled: btn.getAttribute('aria-disabled'),
         opacity: Number(st.opacity),
+        cursor: st.cursor,
       };
     })()`);
     assert.equal(exhaustCheck9.boardCount, 9);
     assert.equal(exhaustCheck9.hasExhaustedClass, true);
     assert.equal(exhaustCheck9.disabled, true);
     assert.equal(exhaustCheck9.ariaDisabled, 'true');
-    assert.ok(exhaustCheck9.opacity < 1, 'Exhausted pad button must be visually greyed out');
+    assert.ok(exhaustCheck9.opacity <= 0.5, `Exhausted pad button must be visually greyed out (opacity=${exhaustCheck9.opacity})`);
+    assert.equal(exhaustCheck9.cursor, 'not-allowed');
 
     // Verify clicking or pressing exhausted symbol is blocked on another empty cell
     const afterExhaustChars = await readBoardChars(cdp);
