@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Mau's Sudoku</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="28" height="28" />
+        <h1 class="app-title">Mau's Sudoku</h1>
+        <span id="appVersion" class="version-badge">v1.0.0</span>
+      </div>
+
+      <div class="size-bubbles" role="group" aria-label="Board size">
+        <button id="bubble9" class="size-bubble active" type="button" data-size="9" aria-pressed="true">9x9</button>
+        <button id="bubble16" class="size-bubble" type="button" data-size="16" aria-pressed="false">16x16</button>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div id="boardStatus" class="board-status" role="status" aria-live="polite"></div>
+
+      <div class="board-wrap">
+        <div id="board" class="board" data-size="9" role="grid" aria-label="Mau's Sudoku puzzle grid"></div>
+      </div>
+
+      <div id="numberPad" class="number-pad" data-size="9" role="group" aria-label="Number selector"></div>
+    </main>
+  </div>
+
+  <!-- Confirm New Doku Modal -->
+  <div id="modalConfirmNew" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmNewTitle">
+    <div class="modal-card">
+      <h2 id="confirmNewTitle" class="modal-title">Start New Doku?</h2>
+      <p id="confirmNewMessage" class="modal-body">Are you sure you want to start a new 9x9 doku?</p>
+      <div class="modal-actions">
+        <button id="btnConfirmNew" class="btn-primary" type="button">Start New Doku</button>
+        <button id="btnCancelNew" class="btn-secondary" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Mistake Game Over Modal (No Cancel / No Close / No Continue) -->
+  <div id="modalGameOver" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="wompMessage">
+    <div class="modal-card modal-gameover">
+      <h2 id="wompMessage" class="womp-message">Womp Womp !!!</h2>
+      <div id="restartPromptWrap" class="restart-prompt-wrap hidden">
+        <p class="modal-body">Wrong move! You must start a new puzzle.</p>
+        <div class="modal-actions">
+          <button id="btnGameOverRestart" class="btn-primary" type="button">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="modalWin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card modal-win">
+      <h2 id="winTitle" class="modal-title">Puzzle Solved!</h2>
+      <p id="winMessage" class="modal-body">Clean solve! Ready for another board?</p>
+      <div class="modal-actions">
+        <button id="btnWinNew" class="btn-primary" type="button">Play New Doku</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./version.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

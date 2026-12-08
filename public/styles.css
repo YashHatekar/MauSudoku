@@ -1,0 +1,451 @@
+:root {
+  color-scheme: light;
+  --bg: #F7F7F7;
+  --surface: #FFFFFF;
+  --ink: #111111;
+  --ink-user: #444444;
+  --ink-muted: #666666;
+  --border-grid: #D4D4D4;
+  --border-strong: #111111;
+  --peer-bg: #EAEAEA;
+  --selected-bg: #DCDCDC;
+  --mistake-bg: #FFE5E5;
+  --mistake-ink: #B71C1C;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Header */
+.top-header {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 3.8vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-grid);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.size-bubbles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.size-bubble {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.size-bubble:hover {
+  background: #EFEFEF;
+}
+
+.size-bubble:active {
+  transform: scale(0.96);
+}
+
+.size-bubble.active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Main Game Stage */
+.game-main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.board-status {
+  min-height: 18px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.board-status.is-error {
+  color: var(--mistake-ink);
+}
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Crisp Black & White Sudoku Grid */
+.board {
+  width: min(94vw, 520px, 60dvh);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  background: var(--surface);
+  border: 2.5px solid var(--border-strong);
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+
+.board[data-size="16"] {
+  width: min(96vw, 600px, 64dvh);
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-right: 1px solid var(--border-grid);
+  border-bottom: 1px solid var(--border-grid);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 4vw, 1.55rem);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  z-index: 1;
+  transition: background-color 0.12s ease, box-shadow 0.14s ease;
+}
+
+.board[data-size="16"] .cell {
+  font-size: clamp(0.68rem, 2.2vw, 1.05rem);
+}
+
+.cell.last-col {
+  border-right: none;
+}
+
+.cell.last-row {
+  border-bottom: none;
+}
+
+.cell.box-right {
+  border-right: 2px solid var(--border-strong);
+}
+
+.cell.box-bottom {
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.cell.is-given {
+  color: #111111;
+  font-weight: 500;
+}
+
+.cell.is-user-filled {
+  color: #444444;
+  font-weight: 400;
+}
+
+.cell.is-empty {
+  color: #111111;
+}
+
+/* Elevated Floating Animation */
+@keyframes cellFloat {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.cell.is-peer-highlighted {
+  background: var(--peer-bg);
+  z-index: 2;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+  animation: cellFloat 1.8s ease-in-out infinite;
+}
+
+.cell.is-floating-symbol {
+  z-index: 3;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+  animation: cellFloat 1.8s ease-in-out infinite;
+}
+
+.cell.is-selected {
+  background: var(--selected-bg);
+  z-index: 4;
+  box-shadow: inset 0 0 0 2px var(--border-strong), 0 8px 16px rgba(0, 0, 0, 0.2);
+  animation: cellFloat 1.8s ease-in-out infinite;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: -2px;
+}
+
+.cell.is-matching-symbol {
+  font-weight: 900;
+  color: #000000;
+}
+
+.cell.is-mistake {
+  background: var(--mistake-bg);
+  color: var(--mistake-ink);
+  font-weight: 900;
+  z-index: 5;
+  box-shadow: inset 0 0 0 2px var(--mistake-ink);
+}
+
+/* Number Selector */
+.number-pad {
+  width: min(94vw, 520px);
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.number-pad[data-size="16"] {
+  width: min(96vw, 600px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.pad-btn {
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  min-height: 36px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.95rem, 3.2vw, 1.25rem);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+}
+
+.number-pad[data-size="16"] .pad-btn {
+  aspect-ratio: auto;
+  height: clamp(36px, 5.8vw, 46px);
+  font-size: clamp(0.82rem, 2.4vw, 1.05rem);
+}
+
+.pad-btn:hover:not(:disabled) {
+  background: #EFEFEF;
+}
+
+.pad-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.pad-btn.is-active:not(:disabled) {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.pad-btn.is-exhausted,
+.pad-btn:disabled {
+  opacity: 0.35;
+  background: #E5E5E5;
+  border-color: #BDBDBD;
+  color: #888888;
+  cursor: not-allowed;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.48);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 22px 20px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.modal-body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-user);
+}
+
+.womp-message {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.restart-prompt-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary,
+.btn-secondary {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border-strong);
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.btn-primary:hover {
+  background: #2B2B2B;
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background: #EFEFEF;
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .game-main {
+    gap: 10px;
+  }
+
+  .size-bubble {
+    padding: 5px 12px;
+    font-size: 0.8rem;
+  }
+
+  .number-pad {
+    gap: 4px;
+  }
+}
