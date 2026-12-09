@@ -848,12 +848,11 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         if (!isPeer && hasPeerClass) wrongPeers.push(idx);
         if (isPeer) {
           peerCount++;
-          const expectedBg = isMatch ? 'rgb(255, 235, 243)' : 'rgb(255, 218, 233)';
-          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== expectedBg) {
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') {
             badPeerStyle.push({
               idx,
               bg: st.backgroundColor,
-              expectedBg,
+              expectedBg: 'rgb(255, 218, 233)',
               transform: st.transform,
               animName: st.animationName,
             });
@@ -862,9 +861,10 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
 
         if (isMatch) {
           matchingCount++;
+          const expectedMatchBg = idx === selIdx ? 'rgb(255, 218, 233)' : 'rgb(255, 231, 241)';
           if (
             !el.classList.contains('is-matching-symbol') ||
-            st.backgroundColor !== 'rgb(255, 235, 243)' ||
+            st.backgroundColor !== expectedMatchBg ||
             st.color !== 'rgb(178, 88, 124)' ||
             !(fw > 0 && fw < 700) ||
             st.webkitTextStrokeWidth !== '0px'
@@ -873,6 +873,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
               idx,
               hasClass: el.classList.contains('is-matching-symbol'),
               bg: st.backgroundColor,
+              expectedMatchBg,
               color: st.color,
               fw,
               strokeWidth: st.webkitTextStrokeWidth,
@@ -911,7 +912,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     assert.deepEqual(
       selCheck9.badMatching,
       [],
-      'Every occurrence of selected number must have .is-matching-symbol, cell background rgb(255, 235, 243), unchanged digit color rgb(178, 88, 124), non-bold weight (< 700), and 0px text-stroke'
+      'Every other occurrence of selected number must have cell background rgb(255, 231, 241) (#ffe7f1), selected cell stays rgb(255, 218, 233) (#ffdae9), digit color unchanged rgb(178, 88, 124), non-bold weight (< 700), and 0px text-stroke'
     );
     assert.deepEqual(selCheck9.wrongMatchingClass, [], 'Non-matching cells must not be marked .is-matching-symbol');
     assert.deepEqual(selCheck9.badNonMatchingColor, [], 'Non-matching filled cells must retain rgb(178, 88, 124) digit color');
@@ -954,7 +955,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
           }
         }
         if (el.classList.contains('is-matching-symbol')) unexpectedMatching.push(idx);
-        if (st.backgroundColor === 'rgb(255, 235, 243)') unexpectedBgColorDigits.push(idx);
+        if (st.backgroundColor === 'rgb(255, 231, 241)') unexpectedBgColorDigits.push(idx);
       });
 
       return { peerCount, wrongPeers, missingPeers, badPeerStyle, unexpectedMatching, unexpectedBgColorDigits };
@@ -1130,14 +1131,14 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         if (isPeer !== hasPeer) badPeer = true;
         if (isPeer) {
           peerCount++;
-          const expectedBg = isMatch ? 'rgb(255, 235, 243)' : 'rgb(255, 218, 233)';
-          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== expectedBg) badPeer = true;
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') badPeer = true;
         }
         if (isMatch) {
           matchingCount++;
+          const expectedMatchBg = idx === selIdx ? 'rgb(255, 218, 233)' : 'rgb(255, 231, 241)';
           if (
             !el.classList.contains('is-matching-symbol') ||
-            st.backgroundColor !== 'rgb(255, 235, 243)' ||
+            st.backgroundColor !== expectedMatchBg ||
             st.color !== 'rgb(178, 88, 124)' ||
             !(fw > 0 && fw < 700) ||
             st.webkitTextStrokeWidth !== '0px'
@@ -1187,7 +1188,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
           if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') badPeer = true;
         }
         if (el.classList.contains('is-matching-symbol')) hasMatching = true;
-        if (st.backgroundColor === 'rgb(255, 235, 243)') hasBgColorDigit = true;
+        if (st.backgroundColor === 'rgb(255, 231, 241)') hasBgColorDigit = true;
       });
       return { peerCount, badPeer, hasMatching, hasBgColorDigit };
     })()`);

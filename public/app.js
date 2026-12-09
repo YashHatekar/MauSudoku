@@ -64,7 +64,7 @@
 
   // Set visible version from version.js
   if (appVersionEl) {
-    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.3.1';
+    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.3.2';
   }
 
   function normalizeFontScale(rawVal) {

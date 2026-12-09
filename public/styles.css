@@ -3,6 +3,7 @@
   --bg: #ffebf3;
   --surface: #fff7fb;
   --highlight: #ffdae9;
+  --match-bg: #ffe7f1;
   --ink: #b2587c;
   --ink-strong: #5e1d3b;
   --ink-muted: #c27896;
@@ -283,6 +284,10 @@ body {
   background: var(--highlight);
 }
 
+.cell.is-matching-symbol {
+  background: var(--match-bg);
+}
+
 .cell.is-selected {
   background: var(--highlight);
   box-shadow: inset 0 0 0 2px var(--border-strong);
@@ -291,10 +296,6 @@ body {
 .cell:focus-visible {
   outline: 2px solid var(--border-strong);
   outline-offset: -2px;
-}
-
-.cell.is-matching-symbol {
-  background: var(--bg);
 }
 
 .cell.is-mistake {
