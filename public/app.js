@@ -56,7 +56,7 @@
 
   // Set visible version from version.js
   if (appVersionEl) {
-    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.2.0';
+    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.2.1';
   }
 
   function formatElapsed(totalSeconds) {
