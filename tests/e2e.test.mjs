@@ -616,6 +616,14 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     await cdp.pressKey(firstEmptySym);
     await cdp.waitFor(`document.querySelectorAll('#board .cell')[${firstEmptyIdx}].textContent.trim() === ${JSON.stringify(firstEmptySym)}`);
 
+    // Progress persistence: reloading the page must restore the exact board & placed digit
+    const boardBeforeReload = await readBoardChars(cdp);
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await cdp.waitFor('document.readyState === "complete" && document.querySelectorAll("#board .cell").length === 81');
+    const boardAfterReload = await readBoardChars(cdp);
+    assert.deepEqual(boardAfterReload, boardBeforeReload, 'Reloading page must restore in-progress puzzle and placed digits');
+    await cdp.clickCell(firstEmptyIdx);
+
     // Backspace & Delete must NOT erase the placed symbol (no eraser feature)
     await cdp.pressKey('Backspace', 'Backspace', 8);
     await cdp.pressKey('Delete', 'Delete', 46);

@@ -2,6 +2,7 @@
   'use strict';
 
   const RECENT_STORAGE_PREFIX = 'maus_sudoku_recent_v1_';
+  const SAVED_STATE_KEY = 'maus_sudoku_saved_state_v1';
   const MAX_RECENT_IDS = 500;
   const GAMEOVER_PROMPT_DELAY_MS = 550;
 
@@ -55,7 +56,7 @@
 
   // Set visible version from version.js
   if (appVersionEl) {
-    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.1.1';
+    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.2.0';
   }
 
   function formatElapsed(totalSeconds) {
@@ -174,6 +175,75 @@
     }
   }
 
+  function serializeBoard() {
+    let out = '';
+    for (let r = 0; r < currentSize; r++) {
+      for (let c = 0; c < currentSize; c++) {
+        out += board[r][c] || '0';
+      }
+    }
+    return out;
+  }
+
+  function saveGameState() {
+    if (!currentPuzzle || isGameOver || isCompleted) return;
+    try {
+      const payload = {
+        size: currentSize,
+        puzzle: {
+          id: currentPuzzle.id,
+          g: currentPuzzle.g,
+          s: currentPuzzle.s,
+        },
+        board: serializeBoard(),
+        elapsedSeconds,
+      };
+      window.localStorage.setItem(SAVED_STATE_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Ignore storage quota / private-mode errors
+    }
+  }
+
+  function clearSavedGameState() {
+    try {
+      window.localStorage.removeItem(SAVED_STATE_KEY);
+    } catch (_) {
+      // Ignore
+    }
+  }
+
+  function loadSavedGameState() {
+    try {
+      const raw = window.localStorage.getItem(SAVED_STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || (parsed.size !== 9 && parsed.size !== 16)) return null;
+      const expectedLen = parsed.size * parsed.size;
+      if (
+        !parsed.puzzle ||
+        typeof parsed.puzzle.g !== 'string' ||
+        typeof parsed.puzzle.s !== 'string' ||
+        parsed.puzzle.g.length !== expectedLen ||
+        parsed.puzzle.s.length !== expectedLen ||
+        typeof parsed.board !== 'string' ||
+        parsed.board.length !== expectedLen
+      ) {
+        return null;
+      }
+      const savedElapsed = Number.isFinite(parsed.elapsedSeconds) && parsed.elapsedSeconds >= 0
+        ? Math.floor(parsed.elapsedSeconds)
+        : 0;
+      return {
+        size: parsed.size,
+        puzzle: parsed.puzzle,
+        boardStr: parsed.board,
+        elapsedSeconds: savedElapsed,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function toRelativeDataUrl(path) {
     const clean = String(path || '').replace(/^\.?\//, '');
     return './' + clean;
@@ -278,7 +348,7 @@
     bubble16El.setAttribute('aria-pressed', !isNine ? 'true' : 'false');
   }
 
-  function initPuzzleState(size, puzzle) {
+  function initPuzzleState(size, puzzle, restoredBoardStr, restoredElapsed) {
     clearGameOverTimer();
     resetClock();
     closeAllModals();
@@ -291,15 +361,22 @@
     isGameOver = false;
     isCompleted = false;
 
+    if (typeof restoredElapsed === 'number' && restoredElapsed > 0) {
+      elapsedSeconds = restoredElapsed;
+      renderClock();
+    }
+
     board = [];
     givenMask = [];
     for (let r = 0; r < size; r++) {
       const row = [];
       const maskRow = [];
       for (let c = 0; c < size; c++) {
-        const ch = puzzle.g[r * size + c] || '0';
-        row.push(ch);
-        maskRow.push(ch !== '0');
+        const idx = r * size + c;
+        const givenCh = puzzle.g[idx] || '0';
+        const cellCh = restoredBoardStr ? (restoredBoardStr[idx] || givenCh) : givenCh;
+        row.push(cellCh);
+        maskRow.push(givenCh !== '0');
       }
       board.push(row);
       givenMask.push(maskRow);
@@ -310,6 +387,7 @@
     buildNumberPadDOM();
     renderAll();
     setStatus('', false);
+    saveGameState();
   }
 
   async function startNewPuzzle(size) {
@@ -503,6 +581,7 @@
   function triggerGameOver(r, c, wrongSym) {
     stopClock();
     isGameOver = true;
+    clearSavedGameState();
     mistakeCell = { r, c, sym: wrongSym };
     selectedCell = { r, c };
     selectedSymbol = null;
@@ -558,9 +637,12 @@
       if (checkVictory()) {
         stopClock();
         isCompleted = true;
+        clearSavedGameState();
         renderAll();
         openModal(modalWinEl);
         btnWinNewEl.focus();
+      } else {
+        saveGameState();
       }
       return;
     }
@@ -718,11 +800,21 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopClock();
+      saveGameState();
     } else if (clockStarted && !isGameOver && !isCompleted) {
       scheduleClockTick();
     }
   });
 
-  // Boot
-  startNewPuzzle(9);
+  window.addEventListener('pagehide', () => {
+    saveGameState();
+  });
+
+  // Boot: restore in-progress puzzle if saved, otherwise start a fresh 9x9 puzzle
+  const savedState = loadSavedGameState();
+  if (savedState) {
+    initPuzzleState(savedState.size, savedState.puzzle, savedState.boardStr, savedState.elapsedSeconds);
+  } else {
+    startNewPuzzle(9);
+  }
 })();
