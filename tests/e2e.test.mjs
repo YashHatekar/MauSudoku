@@ -392,6 +392,8 @@ async function assertResponsiveViewport(cdp, width, height, mobile, expectedSize
     const ver = document.getElementById('appVersion');
     const b9 = document.getElementById('bubble9');
     const b16 = document.getElementById('bubble16');
+    const btnFontDec = document.getElementById('btnFontDecrease');
+    const btnFontInc = document.getElementById('btnFontIncrease');
     const padBtns = Array.from(document.querySelectorAll('#numberPad button'));
 
     const br = board.getBoundingClientRect();
@@ -399,6 +401,10 @@ async function assertResponsiveViewport(cdp, width, height, mobile, expectedSize
     const vr = ver.getBoundingClientRect();
     const b9r = b9.getBoundingClientRect();
     const b16r = b16.getBoundingClientRect();
+    const fdr = btnFontDec ? btnFontDec.getBoundingClientRect() : null;
+    const fir = btnFontInc ? btnFontInc.getBoundingClientRect() : null;
+    const fds = btnFontDec ? getComputedStyle(btnFontDec) : null;
+    const fis = btnFontInc ? getComputedStyle(btnFontInc) : null;
 
     return {
       innerWidth: window.innerWidth,
@@ -411,6 +417,24 @@ async function assertResponsiveViewport(cdp, width, height, mobile, expectedSize
       verRect: { left: vr.left, right: vr.right, w: vr.width, h: vr.height },
       b9Rect: { left: b9r.left, right: b9r.right, w: b9r.width, h: b9r.height },
       b16Rect: { left: b16r.left, right: b16r.right, w: b16r.width, h: b16r.height },
+      fontDec: btnFontDec
+        ? {
+            left: fdr.left,
+            right: fdr.right,
+            w: fdr.width,
+            h: fdr.height,
+            visible: fds.display !== 'none' && fds.visibility !== 'hidden',
+          }
+        : null,
+      fontInc: btnFontInc
+        ? {
+            left: fir.left,
+            right: fir.right,
+            w: fir.width,
+            h: fir.height,
+            visible: fis.display !== 'none' && fis.visibility !== 'hidden',
+          }
+        : null,
       padMinDim: Math.min(...padBtns.map((b) => {
         const r = b.getBoundingClientRect();
         return Math.min(r.width, r.height);
@@ -430,6 +454,22 @@ async function assertResponsiveViewport(cdp, width, height, mobile, expectedSize
   assert.ok(layout.padMinDim >= 18, `Number pad buttons too small (${layout.padMinDim}px)`);
   assert.ok(layout.verRect.w > 0 && layout.verRect.h > 0 && layout.verRect.right <= layout.innerWidth + 1);
   assert.ok(layout.b9Rect.w > 0 && layout.b16Rect.w > 0);
+  assert.ok(layout.fontDec && layout.fontDec.visible, `#btnFontDecrease must be visible @ ${width}x${height}`);
+  assert.ok(layout.fontInc && layout.fontInc.visible, `#btnFontIncrease must be visible @ ${width}x${height}`);
+  assert.ok(
+    layout.fontDec.w >= 18 &&
+      layout.fontDec.h >= 18 &&
+      layout.fontDec.left >= -1 &&
+      layout.fontDec.right <= layout.innerWidth + 1,
+    `#btnFontDecrease clipped or too small @ ${width}x${height}: ${JSON.stringify(layout.fontDec)}`
+  );
+  assert.ok(
+    layout.fontInc.w >= 18 &&
+      layout.fontInc.h >= 18 &&
+      layout.fontInc.left >= -1 &&
+      layout.fontInc.right <= layout.innerWidth + 1,
+    `#btnFontIncrease clipped or too small @ ${width}x${height}: ${JSON.stringify(layout.fontInc)}`
+  );
 }
 
 async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVersion) {
@@ -511,6 +551,12 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
       const verStyle = verEl ? getComputedStyle(verEl) : null;
       const b9 = document.getElementById('bubble9');
       const b16 = document.getElementById('bubble16');
+      const btnFontDec = document.getElementById('btnFontDecrease');
+      const btnFontInc = document.getElementById('btnFontIncrease');
+      const btnFontDecRect = btnFontDec ? btnFontDec.getBoundingClientRect() : null;
+      const btnFontIncRect = btnFontInc ? btnFontInc.getBoundingClientRect() : null;
+      const btnFontDecStyle = btnFontDec ? getComputedStyle(btnFontDec) : null;
+      const btnFontIncStyle = btnFontInc ? getComputedStyle(btnFontInc) : null;
       const board = document.getElementById('board');
       const bodyStyle = getComputedStyle(document.body);
       const htmlStyle = getComputedStyle(document.documentElement);
@@ -543,6 +589,24 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         b16Pressed: b16?.getAttribute('aria-pressed'),
         b9Active: b9?.classList.contains('active'),
         b16Active: b16?.classList.contains('active'),
+        fontDecLabel: btnFontDec?.textContent?.trim() || '',
+        fontIncLabel: btnFontInc?.textContent?.trim() || '',
+        fontDecVisible: Boolean(
+          btnFontDec &&
+            btnFontDecRect.width > 0 &&
+            btnFontDecRect.height > 0 &&
+            btnFontDecStyle.display !== 'none' &&
+            btnFontDecStyle.visibility !== 'hidden'
+        ),
+        fontIncVisible: Boolean(
+          btnFontInc &&
+            btnFontIncRect.width > 0 &&
+            btnFontIncRect.height > 0 &&
+            btnFontIncStyle.display !== 'none' &&
+            btnFontIncStyle.visibility !== 'hidden'
+        ),
+        fontDecDisabled: Boolean(btnFontDec?.disabled),
+        fontIncDisabled: Boolean(btnFontInc?.disabled),
         padCount: document.querySelectorAll('#numberPad button').length,
         colorScheme: htmlStyle.colorScheme,
         bodyBg: bodyStyle.backgroundColor,
@@ -567,6 +631,12 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     assert.equal(uiInfo.b9Active, true);
     assert.equal(uiInfo.b16Pressed, 'false');
     assert.equal(uiInfo.b16Active, false);
+    assert.equal(uiInfo.fontDecVisible, true, '#btnFontDecrease must be visibly rendered');
+    assert.equal(uiInfo.fontIncVisible, true, '#btnFontIncrease must be visibly rendered');
+    assert.equal(uiInfo.fontDecLabel, '-', '#btnFontDecrease must display "-"');
+    assert.equal(uiInfo.fontIncLabel, '+', '#btnFontIncrease must display "+"');
+    assert.equal(uiInfo.fontDecDisabled, false, '#btnFontDecrease must be enabled at default scale');
+    assert.equal(uiInfo.fontIncDisabled, false, '#btnFontIncrease must be enabled at default scale');
     assert.equal(uiInfo.padCount, 9);
     assert.equal(uiInfo.difficultySelects, 0, 'Must be single mode with no difficulty selectors');
     assert.equal(uiInfo.adElements, 0, 'Must have zero ad elements');
@@ -604,6 +674,104 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     assert.equal(idleAudit.rafCalls, 0, 'Zero continuous requestAnimationFrame loops allowed');
     assert.equal(idleAudit.mutations, 0, 'DOM must stay completely idle while waiting for user input');
 
+    // 2b. R1 Font Controls (9x9): increase/decrease computed cell font size, min/max bounds, and localStorage persistence
+    const getBoardNumberFontSize = async () =>
+      cdp.evaluate(`(() => {
+        const cell = Array.from(document.querySelectorAll('#board .cell')).find((c) => c.textContent.trim());
+        return cell ? parseFloat(getComputedStyle(cell).fontSize) : 0;
+      })()`);
+    const getFontBtnState = async () =>
+      cdp.evaluate(`(() => {
+        const dec = document.getElementById('btnFontDecrease');
+        const inc = document.getElementById('btnFontIncrease');
+        return {
+          decDisabled: Boolean(dec?.disabled),
+          decAriaDisabled: dec?.getAttribute('aria-disabled'),
+          incDisabled: Boolean(inc?.disabled),
+          incAriaDisabled: inc?.getAttribute('aria-disabled'),
+        };
+      })()`);
+
+    const baseFontSize9 = await getBoardNumberFontSize();
+    assert.ok(baseFontSize9 > 0, 'Base 9x9 board number fontSize must be > 0');
+
+    // Select a cell and ensure clicking + / - scales font size without clearing selection or starting clock
+    await cdp.clickCell(0);
+    await cdp.waitFor('document.querySelectorAll("#board .cell")[0].classList.contains("is-selected")');
+
+    await cdp.clickSelector('#btnFontIncrease');
+    const inc1FontSize9 = await getBoardNumberFontSize();
+    assert.ok(inc1FontSize9 > baseFontSize9, `Clicking + must increase 9x9 fontSize (${inc1FontSize9} > ${baseFontSize9})`);
+
+    const afterFontClickMeta = await cdp.evaluate(`({
+      stillSelected: document.querySelectorAll('#board .cell')[0].classList.contains('is-selected'),
+      timeText: document.getElementById('timePill')?.textContent?.trim() || '',
+    })`);
+    assert.equal(afterFontClickMeta.stillSelected, true, 'Font buttons must not clear selected cell');
+    assert.equal(afterFontClickMeta.timeText, '00:00', 'Font buttons must not start the clock');
+
+    await cdp.clickSelector('#btnFontDecrease');
+    const dec1FontSize9 = await getBoardNumberFontSize();
+    assert.ok(dec1FontSize9 < inc1FontSize9, `Clicking - must decrease 9x9 fontSize (${dec1FontSize9} < ${inc1FontSize9})`);
+    assert.ok(
+      Math.abs(dec1FontSize9 - baseFontSize9) < 0.1,
+      `Clicking + then - must return 9x9 fontSize to default (${dec1FontSize9} vs ${baseFontSize9})`
+    );
+
+    // Min bound check
+    let minState9 = await getFontBtnState();
+    for (let i = 0; i < 20 && !minState9.decDisabled; i++) {
+      await cdp.clickSelector('#btnFontDecrease');
+      minState9 = await getFontBtnState();
+    }
+    assert.equal(minState9.decDisabled, true, '#btnFontDecrease must disable at min font scale');
+    assert.equal(minState9.decAriaDisabled, 'true', '#btnFontDecrease must set aria-disabled="true" at min scale');
+    assert.equal(minState9.incDisabled, false, '#btnFontIncrease must stay enabled at min font scale');
+    const minFontSize9 = await getBoardNumberFontSize();
+    assert.ok(minFontSize9 < baseFontSize9, `Min 9x9 fontSize (${minFontSize9}) must be smaller than default (${baseFontSize9})`);
+
+    // Max bound check
+    let maxState9 = await getFontBtnState();
+    for (let i = 0; i < 25 && !maxState9.incDisabled; i++) {
+      await cdp.clickSelector('#btnFontIncrease');
+      maxState9 = await getFontBtnState();
+    }
+    assert.equal(maxState9.incDisabled, true, '#btnFontIncrease must disable at max font scale');
+    assert.equal(maxState9.incAriaDisabled, 'true', '#btnFontIncrease must set aria-disabled="true" at max scale');
+    assert.equal(maxState9.decDisabled, false, '#btnFontDecrease must stay enabled at max font scale');
+    const maxFontSize9 = await getBoardNumberFontSize();
+    assert.ok(maxFontSize9 > baseFontSize9, `Max 9x9 fontSize (${maxFontSize9}) must be larger than default (${baseFontSize9})`);
+
+    // Step down twice from max so scale is non-default and both buttons enabled, then verify persistence across reload
+    await cdp.clickSelector('#btnFontDecrease');
+    await cdp.clickSelector('#btnFontDecrease');
+    const persistedFontSize9 = await getBoardNumberFontSize();
+    const persistedBtnState9 = await getFontBtnState();
+    assert.equal(persistedBtnState9.decDisabled, false);
+    assert.equal(persistedBtnState9.incDisabled, false);
+    assert.ok(persistedFontSize9 > baseFontSize9 && persistedFontSize9 < maxFontSize9);
+
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await cdp.waitFor('document.readyState === "complete" && document.querySelectorAll("#board .cell").length === 81');
+    const reloadedFontSize9 = await getBoardNumberFontSize();
+    assert.ok(
+      Math.abs(reloadedFontSize9 - persistedFontSize9) < 0.1,
+      `Chosen font size must persist across reload (${reloadedFontSize9} vs ${persistedFontSize9})`
+    );
+
+    // Clear storage and reload to verify clean default resets font scale
+    await cdp.evaluate('localStorage.clear()');
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await cdp.waitFor('document.readyState === "complete" && document.querySelectorAll("#board .cell").length === 81');
+    const resetFontSize9 = await getBoardNumberFontSize();
+    const resetBtnState9 = await getFontBtnState();
+    assert.ok(
+      Math.abs(resetFontSize9 - baseFontSize9) < 0.1,
+      `localStorage.clear() must reset 9x9 fontSize to default (${resetFontSize9} vs ${baseFontSize9})`
+    );
+    assert.equal(resetBtnState9.decDisabled, false);
+    assert.equal(resetBtnState9.incDisabled, false);
+
     // 3. Solve initial 9x9 puzzle via independent solver, place 1 valid digit, test Backspace/Delete cannot erase
     const initialChars9 = await readBoardChars(cdp);
     const initialClues9 = initialChars9.join('');
@@ -639,7 +807,7 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     const afterAlpha9 = await cdp.evaluate(`document.querySelectorAll('#board .cell')[${secondEmptyIdx}].textContent.trim()`);
     assert.equal(afterAlpha9, '', '9x9 mode must ignore letters A-G');
 
-    // 4. Selection Highlighting, Floating Elevation, Active @keyframes cellFloat & Symbol Bolding (9x9)
+    // 4. Selection Highlighting (box/row/col peers + #ffebf3 non-bold matching numbers) on 9x9
     const givenIdx9 = initialChars9.findIndex((ch) => ch !== '0');
     const givenSym9 = initialChars9[givenIdx9];
     await cdp.clickCell(givenIdx9);
@@ -655,12 +823,15 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
       const targetSym = ${JSON.stringify(givenSym9)};
       const cells = Array.from(document.querySelectorAll('#board .cell'));
 
+      let peerCount = 0;
+      let matchingCount = 0;
+      let nonMatchingFilledCount = 0;
       const wrongPeers = [];
       const missingPeers = [];
-      const missingAnim = [];
-      const wrongBold = [];
-      const missingBold = [];
-      const nonMatchingWeights = [];
+      const badPeerStyle = [];
+      const badMatching = [];
+      const wrongMatchingClass = [];
+      const badNonMatchingColor = [];
 
       cells.forEach((el, idx) => {
         const r = Math.floor(idx / size);
@@ -672,8 +843,9 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         if (isPeer && !hasPeerClass) missingPeers.push(idx);
         if (!isPeer && hasPeerClass) wrongPeers.push(idx);
         if (isPeer) {
+          peerCount++;
           if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') {
-            missingAnim.push({
+            badPeerStyle.push({
               idx,
               bg: st.backgroundColor,
               transform: st.transform,
@@ -685,33 +857,109 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
         const txt = el.textContent.trim();
         const fw = Number(st.fontWeight);
         if (txt === targetSym) {
-          if (!el.classList.contains('is-matching-symbol') || fw < 800) {
-            missingBold.push({ idx, hasClass: el.classList.contains('is-matching-symbol'), fw });
+          matchingCount++;
+          if (
+            !el.classList.contains('is-matching-symbol') ||
+            st.color !== 'rgb(255, 235, 243)' ||
+            !(fw > 0 && fw < 700) ||
+            st.webkitTextStrokeWidth !== '0px'
+          ) {
+            badMatching.push({
+              idx,
+              hasClass: el.classList.contains('is-matching-symbol'),
+              color: st.color,
+              fw,
+              strokeWidth: st.webkitTextStrokeWidth,
+            });
           }
         } else {
-          if (el.classList.contains('is-matching-symbol')) wrongBold.push(idx);
-          if (txt) nonMatchingWeights.push(fw);
+          if (el.classList.contains('is-matching-symbol')) wrongMatchingClass.push(idx);
+          if (txt) {
+            nonMatchingFilledCount++;
+            if (st.color !== 'rgb(178, 88, 124)') {
+              badNonMatchingColor.push({ idx, color: st.color });
+            }
+          }
         }
       });
 
-      const userPlacedEl = cells[${firstEmptyIdx}];
       return {
+        peerCount,
+        matchingCount,
+        nonMatchingFilledCount,
         wrongPeers,
         missingPeers,
-        missingAnim,
-        wrongBold,
-        missingBold,
-        maxNonMatchingWeight: nonMatchingWeights.length ? Math.max(...nonMatchingWeights) : 500,
-        userPlacedWeight: Number(getComputedStyle(userPlacedEl).fontWeight),
+        badPeerStyle,
+        badMatching,
+        wrongMatchingClass,
+        badNonMatchingColor,
       };
     })()`);
 
+    assert.equal(selCheck9.peerCount, 21, '9x9 selection must highlight 21 cells (row+col+box)');
     assert.deepEqual(selCheck9.missingPeers, [], 'All cells in box, row, and col must be highlighted');
     assert.deepEqual(selCheck9.wrongPeers, [], 'Cells outside box, row, and col must NOT be highlighted');
-    assert.deepEqual(selCheck9.missingAnim, [], 'Highlighted cells must use flat Canva #ffdae9 highlight with no floating animation');
-    assert.deepEqual(selCheck9.wrongBold, [], 'Non-matching symbols must not be marked .is-matching-symbol');
-    assert.deepEqual(selCheck9.missingBold, [], 'Every occurrence of selected symbol must be bolded (>= 800)');
-    assert.ok(800 > selCheck9.maxNonMatchingWeight, `Matched bold weight must exceed base cell weight (${selCheck9.maxNonMatchingWeight})`);
+    assert.deepEqual(selCheck9.badPeerStyle, [], 'Highlighted cells must use flat Canva #ffdae9 highlight with no floating animation');
+    assert.ok(selCheck9.matchingCount >= 1);
+    assert.ok(selCheck9.nonMatchingFilledCount >= 1);
+    assert.deepEqual(
+      selCheck9.badMatching,
+      [],
+      'Every occurrence of selected number must have .is-matching-symbol, color rgb(255, 235, 243), non-bold weight (< 700), and 0px text-stroke'
+    );
+    assert.deepEqual(selCheck9.wrongMatchingClass, [], 'Non-matching cells must not be marked .is-matching-symbol');
+    assert.deepEqual(selCheck9.badNonMatchingColor, [], 'Non-matching filled cells must retain rgb(178, 88, 124) digit color');
+
+    // Empty cell selection on 9x9: box/row/col highlighted, NO .is-matching-symbol, NO rgb(255, 235, 243)
+    const emptyIdxForHighlight9 = (await readBoardChars(cdp)).findIndex((ch) => ch === '0');
+    assert.ok(emptyIdxForHighlight9 >= 0);
+    await cdp.clickCell(emptyIdxForHighlight9);
+    await cdp.waitFor(`document.querySelectorAll('#board .cell')[${emptyIdxForHighlight9}].classList.contains('is-selected')`);
+
+    const emptySelCheck9 = await cdp.evaluate(`(() => {
+      const size = 9, boxSize = 3;
+      const selIdx = ${emptyIdxForHighlight9};
+      const sr = Math.floor(selIdx / size);
+      const sc = selIdx % size;
+      const sbr = Math.floor(sr / boxSize);
+      const sbc = Math.floor(sc / boxSize);
+      const cells = Array.from(document.querySelectorAll('#board .cell'));
+
+      let peerCount = 0;
+      const wrongPeers = [];
+      const missingPeers = [];
+      const badPeerStyle = [];
+      const unexpectedMatching = [];
+      const unexpectedBgColorDigits = [];
+
+      cells.forEach((el, idx) => {
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const isPeer = r === sr || c === sc || (Math.floor(r / boxSize) === sbr && Math.floor(c / boxSize) === sbc);
+        const hasPeerClass = el.classList.contains('is-peer-highlighted') || el.classList.contains('is-selected');
+        const st = getComputedStyle(el);
+
+        if (isPeer && !hasPeerClass) missingPeers.push(idx);
+        if (!isPeer && hasPeerClass) wrongPeers.push(idx);
+        if (isPeer) {
+          peerCount++;
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') {
+            badPeerStyle.push({ idx, bg: st.backgroundColor, transform: st.transform, animName: st.animationName });
+          }
+        }
+        if (el.classList.contains('is-matching-symbol')) unexpectedMatching.push(idx);
+        if (st.color === 'rgb(255, 235, 243)') unexpectedBgColorDigits.push(idx);
+      });
+
+      return { peerCount, wrongPeers, missingPeers, badPeerStyle, unexpectedMatching, unexpectedBgColorDigits };
+    })()`);
+
+    assert.equal(emptySelCheck9.peerCount, 21, '9x9 empty cell selection must highlight 21 cells (row+col+box)');
+    assert.deepEqual(emptySelCheck9.missingPeers, [], 'All box/row/col peers must be highlighted when empty cell selected');
+    assert.deepEqual(emptySelCheck9.wrongPeers, [], 'Cells outside box/row/col must NOT be highlighted when empty cell selected');
+    assert.deepEqual(emptySelCheck9.badPeerStyle, [], 'Empty cell selection peers must use flat rgb(255, 218, 233)');
+    assert.deepEqual(emptySelCheck9.unexpectedMatching, [], 'Selecting empty cell must apply NO .is-matching-symbol');
+    assert.deepEqual(emptySelCheck9.unexpectedBgColorDigits, [], 'Selecting empty cell must apply NO rgb(255, 235, 243) digit color');
 
     // 5. Exhaustion of a symbol in 9x9 #numberPad
     // Pick the symbol that currently has the fewest remaining empty cells on the board
@@ -828,10 +1076,24 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
     assert.deepEqual(state16.topRowSymbols, ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
     assert.deepEqual(state16.bottomRowSymbols, ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 
-    // 7. 16x16 Selection, Floating Animation, Symbol Bolding, and Keyboard 'A'-'G' Entry
+    // 7. 16x16 Font Controls, Selection Highlighting (#ffebf3 non-bold matching symbols & empty cell), and Keyboard 'A'-'G' Entry
+    const baseFontSize16 = await getBoardNumberFontSize();
+    assert.ok(baseFontSize16 > 0, 'Base 16x16 board number fontSize must be > 0');
+    await cdp.clickSelector('#btnFontIncrease');
+    const incFontSize16 = await getBoardNumberFontSize();
+    assert.ok(incFontSize16 > baseFontSize16, `Clicking + must increase 16x16 fontSize (${incFontSize16} > ${baseFontSize16})`);
+    await cdp.clickSelector('#btnFontDecrease');
+    const decFontSize16 = await getBoardNumberFontSize();
+    assert.ok(decFontSize16 < incFontSize16, `Clicking - must decrease 16x16 fontSize (${decFontSize16} < ${incFontSize16})`);
+    assert.ok(
+      Math.abs(decFontSize16 - baseFontSize16) < 0.1,
+      `Clicking + then - must return 16x16 fontSize to default (${decFontSize16} vs ${baseFontSize16})`
+    );
+
     const chars16 = await readBoardChars(cdp);
     const sol16 = solveFromClues(chars16.join(''), 16);
-    const givenIdx16 = chars16.findIndex((ch) => ch !== '0');
+    const numberedIdx16 = chars16.findIndex((ch) => /^[1-9]$/.test(ch));
+    const givenIdx16 = numberedIdx16 >= 0 ? numberedIdx16 : chars16.findIndex((ch) => ch !== '0');
     const givenSym16 = chars16[givenIdx16];
     await cdp.clickCell(givenIdx16);
     await cdp.waitFor(`document.querySelectorAll('#board .cell')[${givenIdx16}].classList.contains('is-selected')`);
@@ -848,31 +1110,82 @@ async function runFullE2ESuiteAtUrl(baseUrl, expectedSubpathPrefix, expectedVers
       let peerCount = 0;
       let matchingCount = 0;
       let badPeer = false;
-      let badBold = false;
+      let badMatching = false;
+      let badNonMatching = false;
       cells.forEach((el, idx) => {
         const r = Math.floor(idx / size);
         const c = idx % size;
         const isPeer = r === sr || c === sc || (Math.floor(r / boxSize) === sbr && Math.floor(c / boxSize) === sbc);
         const hasPeer = el.classList.contains('is-peer-highlighted') || el.classList.contains('is-selected');
+        const st = getComputedStyle(el);
         if (isPeer !== hasPeer) badPeer = true;
         if (isPeer) {
           peerCount++;
-          const st = getComputedStyle(el);
           if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') badPeer = true;
         }
-        if (el.textContent.trim() === targetSym) {
+        const txt = el.textContent.trim();
+        const fw = Number(st.fontWeight);
+        if (txt === targetSym) {
           matchingCount++;
-          if (!el.classList.contains('is-matching-symbol') || Number(getComputedStyle(el).fontWeight) < 800) {
-            badBold = true;
+          if (
+            !el.classList.contains('is-matching-symbol') ||
+            st.color !== 'rgb(255, 235, 243)' ||
+            !(fw > 0 && fw < 700) ||
+            st.webkitTextStrokeWidth !== '0px'
+          ) {
+            badMatching = true;
           }
+        } else {
+          if (el.classList.contains('is-matching-symbol')) badNonMatching = true;
+          if (txt && st.color !== 'rgb(178, 88, 124)') badNonMatching = true;
         }
       });
-      return { peerCount, matchingCount, badPeer, badBold };
+      return { peerCount, matchingCount, badPeer, badMatching, badNonMatching };
     })()`);
     assert.equal(selCheck16.badPeer, false);
-    assert.equal(selCheck16.badBold, false);
+    assert.equal(selCheck16.badMatching, false, '16x16 matching cells must have .is-matching-symbol, rgb(255, 235, 243), fontWeight < 700, 0px stroke');
+    assert.equal(selCheck16.badNonMatching, false, '16x16 non-matching filled cells must not have .is-matching-symbol and must retain rgb(178, 88, 124)');
     assert.equal(selCheck16.peerCount, 40, '16x16 selection must highlight 40 cells (row+col+box)');
     assert.ok(selCheck16.matchingCount >= 1);
+
+    // Empty cell selection on 16x16: 40 peers highlighted, NO .is-matching-symbol, NO rgb(255, 235, 243)
+    const emptyIdx16 = chars16.findIndex((ch) => ch === '0');
+    assert.ok(emptyIdx16 >= 0);
+    await cdp.clickCell(emptyIdx16);
+    await cdp.waitFor(`document.querySelectorAll('#board .cell')[${emptyIdx16}].classList.contains('is-selected')`);
+
+    const emptySelCheck16 = await cdp.evaluate(`(() => {
+      const size = 16, boxSize = 4;
+      const selIdx = ${emptyIdx16};
+      const sr = Math.floor(selIdx / size);
+      const sc = selIdx % size;
+      const sbr = Math.floor(sr / boxSize);
+      const sbc = Math.floor(sc / boxSize);
+      const cells = Array.from(document.querySelectorAll('#board .cell'));
+      let peerCount = 0;
+      let badPeer = false;
+      let hasMatching = false;
+      let hasBgColorDigit = false;
+      cells.forEach((el, idx) => {
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const isPeer = r === sr || c === sc || (Math.floor(r / boxSize) === sbr && Math.floor(c / boxSize) === sbc);
+        const hasPeer = el.classList.contains('is-peer-highlighted') || el.classList.contains('is-selected');
+        const st = getComputedStyle(el);
+        if (isPeer !== hasPeer) badPeer = true;
+        if (isPeer) {
+          peerCount++;
+          if (st.animationName !== 'none' || st.transform !== 'none' || st.backgroundColor !== 'rgb(255, 218, 233)') badPeer = true;
+        }
+        if (el.classList.contains('is-matching-symbol')) hasMatching = true;
+        if (st.color === 'rgb(255, 235, 243)') hasBgColorDigit = true;
+      });
+      return { peerCount, badPeer, hasMatching, hasBgColorDigit };
+    })()`);
+    assert.equal(emptySelCheck16.badPeer, false);
+    assert.equal(emptySelCheck16.peerCount, 40, '16x16 empty cell selection must highlight 40 cells (row+col+box)');
+    assert.equal(emptySelCheck16.hasMatching, false, '16x16 empty cell selection must apply NO .is-matching-symbol');
+    assert.equal(emptySelCheck16.hasBgColorDigit, false, '16x16 empty cell selection must apply NO rgb(255, 235, 243) digit color');
 
     // Find an empty 16x16 cell whose solution is a letter A-G (if present) and place via lowercase keyboard key
     const letterEmptyIdx = chars16.findIndex((ch, idx) => ch === '0' && /^[A-G]$/.test(sol16[idx]));

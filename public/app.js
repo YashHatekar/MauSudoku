@@ -3,6 +3,11 @@
 
   const RECENT_STORAGE_PREFIX = 'maus_sudoku_recent_v1_';
   const SAVED_STATE_KEY = 'maus_sudoku_saved_state_v1';
+  const FONT_SCALE_STORAGE_KEY = 'maus_sudoku_font_scale_v1';
+  const FONT_SCALE_DEFAULT = 1;
+  const FONT_SCALE_MIN = 0.7;
+  const FONT_SCALE_MAX = 1.5;
+  const FONT_SCALE_STEP = 0.1;
   const MAX_RECENT_IDS = 500;
   const GAMEOVER_PROMPT_DELAY_MS = 550;
 
@@ -14,6 +19,8 @@
   // DOM Elements
   const appVersionEl = document.getElementById('appVersion');
   const timePillEl = document.getElementById('timePill');
+  const btnFontDecreaseEl = document.getElementById('btnFontDecrease');
+  const btnFontIncreaseEl = document.getElementById('btnFontIncrease');
   const bubble9El = document.getElementById('bubble9');
   const bubble16El = document.getElementById('bubble16');
   const boardStatusEl = document.getElementById('boardStatus');
@@ -53,10 +60,60 @@
   let elapsedSeconds = 0;
   let clockStarted = false;
   let clockTimeout = null;
+  let fontScale = FONT_SCALE_DEFAULT;
 
   // Set visible version from version.js
   if (appVersionEl) {
-    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.2.1';
+    appVersionEl.textContent = window.MAUS_SUDOKU_VERSION || 'v1.3.0';
+  }
+
+  function normalizeFontScale(rawVal) {
+    const num = Number(rawVal);
+    if (!Number.isFinite(num)) return FONT_SCALE_DEFAULT;
+    const rounded = Math.round(num * 10) / 10;
+    return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, rounded));
+  }
+
+  function loadFontScale() {
+    try {
+      const raw = window.localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+      if (raw === null) return FONT_SCALE_DEFAULT;
+      return normalizeFontScale(raw);
+    } catch (_) {
+      return FONT_SCALE_DEFAULT;
+    }
+  }
+
+  function saveFontScale(scale) {
+    try {
+      window.localStorage.setItem(FONT_SCALE_STORAGE_KEY, String(scale));
+    } catch (_) {
+      // Ignore storage quota / private-mode errors
+    }
+  }
+
+  function applyFontScale(nextScale) {
+    fontScale = normalizeFontScale(nextScale);
+    if (boardEl) {
+      boardEl.style.setProperty('--cell-font-scale', String(fontScale));
+    }
+    if (btnFontDecreaseEl) {
+      const atMin = fontScale <= FONT_SCALE_MIN;
+      btnFontDecreaseEl.disabled = atMin;
+      btnFontDecreaseEl.setAttribute('aria-disabled', atMin ? 'true' : 'false');
+    }
+    if (btnFontIncreaseEl) {
+      const atMax = fontScale >= FONT_SCALE_MAX;
+      btnFontIncreaseEl.disabled = atMax;
+      btnFontIncreaseEl.setAttribute('aria-disabled', atMax ? 'true' : 'false');
+    }
+  }
+
+  function stepFontScale(delta) {
+    const next = normalizeFontScale(fontScale + delta);
+    if (next === fontScale) return;
+    applyFontScale(next);
+    saveFontScale(fontScale);
   }
 
   function formatElapsed(totalSeconds) {
@@ -684,6 +741,18 @@
   }
 
   // Event Listeners
+  if (btnFontDecreaseEl) {
+    btnFontDecreaseEl.addEventListener('click', () => {
+      stepFontScale(-FONT_SCALE_STEP);
+    });
+  }
+
+  if (btnFontIncreaseEl) {
+    btnFontIncreaseEl.addEventListener('click', () => {
+      stepFontScale(FONT_SCALE_STEP);
+    });
+  }
+
   bubble9El.addEventListener('click', () => {
     requestNewSizeConfirmation(9);
   });
@@ -810,7 +879,8 @@
     saveGameState();
   });
 
-  // Boot: restore in-progress puzzle if saved, otherwise start a fresh 9x9 puzzle
+  // Boot: apply persisted font scale and restore in-progress puzzle if saved
+  applyFontScale(loadFontScale());
   const savedState = loadSavedGameState();
   if (savedState) {
     initPuzzleState(savedState.size, savedState.puzzle, savedState.boardStr, savedState.elapsedSeconds);

@@ -97,7 +97,16 @@ body {
   white-space: nowrap;
 }
 
-/* Canva Green Pill (Time) */
+/* Header Controls & Canva Green Pill (Time) */
+.header-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .time-pill {
   min-width: clamp(148px, 38vw, 196px);
   height: clamp(42px, 8vw, 52px);
@@ -113,6 +122,54 @@ body {
   align-items: center;
   justify-content: center;
   user-select: none;
+}
+
+.font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.font-btn {
+  width: clamp(36px, 8vw, 44px);
+  height: clamp(36px, 8vw, 44px);
+  border-radius: 999px;
+  border: 2px solid var(--border-grid);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+}
+
+.font-btn:hover:not(:disabled) {
+  background: var(--highlight);
+}
+
+.font-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.font-btn:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+.font-btn:disabled {
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-color: var(--ink-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Main Game Stage */
@@ -149,6 +206,7 @@ body {
 
 /* Canva Pastel Pink & Berry Sudoku Grid */
 .board {
+  --cell-font-scale: 1;
   width: min(92vw, 480px, 56dvh);
   aspect-ratio: 1 / 1;
   display: grid;
@@ -168,6 +226,7 @@ body {
   position: relative;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--surface);
@@ -176,7 +235,7 @@ body {
   border-bottom: 1px solid var(--border-grid);
   color: var(--ink);
   font-weight: 500;
-  font-size: clamp(1.05rem, 4vw, 1.5rem);
+  font-size: calc(clamp(1.05rem, 4vw, 1.5rem) * var(--cell-font-scale, 1));
   line-height: 1;
   cursor: pointer;
   padding: 0;
@@ -186,7 +245,7 @@ body {
 }
 
 .board[data-size="16"] .cell {
-  font-size: clamp(0.66rem, 2.1vw, 1rem);
+  font-size: calc(clamp(0.66rem, 2.1vw, 1rem) * var(--cell-font-scale, 1));
 }
 
 .cell.last-col {
@@ -235,16 +294,7 @@ body {
 }
 
 .cell.is-matching-symbol {
-  font-weight: 900;
-  font-synthesis: weight;
-  color: var(--ink-strong);
-  -webkit-text-stroke: 0.075em var(--ink-strong);
-  paint-order: stroke fill;
-  font-size: clamp(1.2rem, 4.5vw, 1.72rem);
-}
-
-.board[data-size="16"] .cell.is-matching-symbol {
-  font-size: clamp(0.76rem, 2.4vw, 1.12rem);
+  color: var(--bg);
 }
 
 .cell.is-mistake {

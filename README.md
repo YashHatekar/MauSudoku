@@ -13,7 +13,7 @@ A lightweight, ad-free, black-and-white browser-based Sudoku web app built as st
   - Stored as compact static JSON chunks under `public/data/` so the browser loads only `manifest.json` + one chunk at a time.
 - **Focused, Crisp Gameplay:**
   - Light-mode, ad-free, black-and-white grid.
-  - Selecting a cell highlights and elevates its entire box, row, and column with a smooth floating animation and bolds every matching symbol on the board.
+  - Selecting a cell highlights its entire box, row, and column and highlights every matching symbol on the board in `#ffebf3`; use the header `-` / `+` controls to adjust board font size.
   - Exhausted symbols (all 9 or 16 placed) are greyed out and locked from further selection.
   - **No hints, no pencil/notes, no eraser.**
   - Entering a first mistake immediately locks the board and displays **`"Womp Womp !!!"`** followed by a restart-only prompt.
