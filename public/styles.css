@@ -294,7 +294,7 @@ body {
 }
 
 .cell.is-matching-symbol {
-  color: var(--bg);
+  background: var(--bg);
 }
 
 .cell.is-mistake {

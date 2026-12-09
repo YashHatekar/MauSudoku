@@ -1,1 +1,1 @@
-window.MAUS_SUDOKU_VERSION = 'v1.3.0';
+window.MAUS_SUDOKU_VERSION = 'v1.3.1';
